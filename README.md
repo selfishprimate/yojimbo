@@ -80,9 +80,10 @@ function Card() {
 
 1. A frame div is positioned over the parent element with `overflow: hidden`
 2. CSS `mask: content-box exclude` cuts out the interior, leaving only a thin border strip visible
-3. Circular gradient blobs travel along the border using `offset-path: border-box`
+3. Circular gradient blobs travel along the border, following the element's own outline and `border-radius` (pill shapes included)
 4. Two blobs per beam (leading `colorFrom` + trailing `colorTo`) create the gradient trail
 5. Optional outer glow orbs follow the same path with a larger blur for ambient light
+6. The movement is a `transform` animation, which the browser's compositor runs on its own: the beam costs the page's main thread nothing while it turns, so it does not slow down scrolling, typing or anything else animating on the page
 
 ## Requirements
 
@@ -92,7 +93,7 @@ function Card() {
 
 ## Browser support
 
-Uses CSS `offset-path: border-box` which is supported in all modern browsers (Chrome 116+, Firefox 125+, Safari 18+).
+All modern browsers (Chrome 116+, Firefox 125+, Safari 18+). The blobs are laid on CSS `offset-path: border-box`, and once mounted the Web Animations API moves them along the same path with `transform`. Where that API or `ResizeObserver` is missing, the beam runs on CSS `offset-distance` keyframes instead.
 
 ## License
 

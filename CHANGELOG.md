@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.1.0] - 2026-11-27
+
+### Changed
+- The beam now moves on the browser's compositor. It used to travel by animating `offset-distance`, which only the main thread can run: every frame of it made the browser restyle everything animated on the page. It is now a Web Animations `transform` animation along the same path, computed from the element's measured outline and its `border-radius` (lengths, percentages, elliptical and pill radii), within a quarter of a pixel of the browser's own `offset-path` and at the same constant speed. It looks the same; the page's main thread does no work while it turns. Measured on a page with one beam, mobile Lighthouse Total Blocking Time fell by about a quarter.
+- The path is measured again when the element changes size, and the beam carries on from where it was.
+- Browsers without the Web Animations API or `ResizeObserver` keep the CSS `offset-distance` animation.
+
 ## [2.0.3] - 2026-04-08
 
 ### Fixed

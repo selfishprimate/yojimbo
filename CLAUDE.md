@@ -5,7 +5,7 @@ Animated border beam effect for React. A glowing light trail that travels along 
 ## Architecture
 
 - **Single component**: `<Yojimbo />` — drop it inside any `position: relative` element with `border-radius`
-- **CSS keyframes**: shipped as `yojimbo/styles.css`, must be imported by the consumer
+- **Compositor animation**: the beam moves with Web Animations `transform` keyframes, computed from the element's measured outline and border-radius; CSS `offset-distance` keyframes (injected at runtime) are only the fallback
 - **Zero runtime dependencies**: only React as peer dep
 - **Build**: tsup → dual CJS/ESM + TypeScript declarations
 
@@ -13,14 +13,16 @@ Animated border beam effect for React. A glowing light trail that travels along 
 
 1. A frame div sits on top of the parent with `position: absolute` and `overflow: hidden`
 2. CSS `mask: content-box exclude` cuts out the interior — only the border-width strip is visible
-3. Radial gradient blobs travel along the border using `offset-path: border-box`
-4. Outer glow orbs (larger blur) follow the same path for ambient light
-5. Two beams are offset by 50% so they're always on opposite sides
+3. Radial gradient blobs are laid on `offset-path: border-box`, which is what shows before mount
+4. On mount each blob's path is computed from its box (size via ResizeObserver, unrounded; corner radii from computed style, scaled as CSS scales them) and played as `transform: translate` keyframes with the Web Animations API, so the compositor runs it and the main thread does nothing per frame. Arcs are split so the path is within 0.25px of the browser's own offset-path; keep it that way
+5. Outer glow orbs (larger blur) follow the same path for ambient light
+6. Two beams are offset by 50% so they're always on opposite sides
+7. Without the Web Animations API or ResizeObserver, the runtime-injected `offset-distance` keyframes run instead
 
 ## Key Files
 
 - `src/Yojimbo.tsx` — the component, all styles are inline React.CSSProperties
-- `src/styles.css` — keyframes for `yojimbo-trail` and `yojimbo-trail-offset`
+- `src/styles.css` — keyframes for `yojimbo-trail` and `yojimbo-trail-offset` (not exported; the component injects its own)
 - `src/index.ts` — public exports
 
 ## Props

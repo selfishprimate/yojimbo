@@ -37,7 +37,7 @@ npm link yojimbo
 
 - TypeScript strict mode
 - Inline styles (React.CSSProperties) — no external CSS dependencies
-- Keep the component self-contained: keyframes are injected at runtime
+- Keep the component self-contained: the animation is created at runtime (Web Animations, with injected CSS keyframes as the fallback)
 - No runtime dependencies beyond React
 
 ## Pull request guidelines
